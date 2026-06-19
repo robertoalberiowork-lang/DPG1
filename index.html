@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Due Pi Greco — Additive Manufacturing & Stampa 3D industriale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f1115; --ink-2:#23272f; --paper:#f3f4f1; --paper-2:#e9eae5;
+    --grey:#878d96; --line:#d9dbd5; --line-2:#2a2f38;
+    --accent:#ec5a24; --accent-2:#ff7a47; --accent-deep:#c8451a;
+    --blueprint:#15233f;
+    --display:'Archivo',sans-serif; --body:'IBM Plex Sans',sans-serif; --mono:'IBM Plex Mono',monospace;
+    --r:14px; --maxw:1200px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scrollbar-color:var(--accent) transparent}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  ::selection{background:var(--accent);color:#fff}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  section{padding:104px 0;scroll-margin-top:88px;position:relative}
+
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:300;opacity:.04;mix-blend-mode:multiply}
+  .scrollbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:400;transition:width .08s linear}
+
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:attr(data-rad);color:var(--grey);font-weight:500}
+  h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:1.02}
+
+  .btn{font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border:none;border-radius:999px;padding:14px 26px;display:inline-flex;align-items:center;gap:10px;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .2s,color .2s,box-shadow .2s}
+  .btn svg{width:15px;height:15px;transition:transform .2s}
+  .btn-accent{background:var(--accent);color:#fff;box-shadow:0 8px 24px -10px rgba(236,90,36,.7)}
+  .btn-accent:hover{background:var(--accent-deep);transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(236,90,36,.8)}
+  .btn-accent:hover svg{transform:translateX(4px)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
+  .btn-light{background:#fff;color:var(--ink)}
+  .btn-light:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+
+  /* HEADER */
+  header{position:sticky;top:0;z-index:60;background:rgba(243,244,241,.82);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .25s,box-shadow .25s}
+  header.scrolled{border-bottom-color:var(--line);box-shadow:0 6px 26px -18px rgba(15,17,21,.5)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:76px;transition:height .25s}
+  header.scrolled .nav{height:64px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:42px;height:42px;border-radius:11px;background:var(--ink);display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:900;font-size:19px;flex-shrink:0;transition:transform .3s}
+  .brand:hover .mark{transform:rotate(-8deg)}
+  .mark span{color:var(--accent)}
+  .brand b{font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:-.01em;display:block;line-height:1}
+  .brand small{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+  .menu{display:flex;gap:24px;list-style:none}
+  .menu a{font-size:14.5px;font-weight:500;color:var(--ink-2);position:relative;padding:4px 0}
+  .menu a::after{content:'';position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--accent);transition:width .22s}
+  .menu a:hover{color:var(--accent)}.menu a:hover::after{width:100%}
+  .nav-actions{display:flex;align-items:center;gap:14px}
+  .phone{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink-2);display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .phone svg{width:15px;height:15px;color:var(--accent)}
+  .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+  .burger span{width:24px;height:2px;background:var(--ink);display:block;transition:.2s}
+
+  /* HERO */
+  .hero{padding:78px 0 96px;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(900px 520px at 78% 30%,rgba(236,90,36,.13),transparent 60%),radial-gradient(700px 500px at 12% 80%,rgba(21,35,63,.10),transparent 55%)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
+  .hero-h1{font-size:clamp(42px,6.2vw,80px);margin:22px 0 0}
+  .hero-h1 span{display:block}
+  .hero-h1 .accent{color:var(--accent)}
+  .lead{font-size:18px;color:var(--ink-2);max-width:520px;margin:26px 0 34px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:32px;margin-top:56px;flex-wrap:wrap}
+  .stat b{font-family:var(--display);font-size:30px;font-weight:800;display:block;line-height:1;letter-spacing:-.02em}
+  .stat span{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--grey)}
+
+  .geo{position:relative;aspect-ratio:1/1;width:100%;max-width:448px;margin-left:auto}
+  .geo svg{width:100%;height:100%;overflow:visible}
+  .spin{transform-origin:250px 250px;animation:spin 28s linear infinite}
+  .spin-rev{transform-origin:250px 250px;animation:spin 44s linear infinite reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pulse{animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.spin,.spin-rev,.pulse{animation:none}}
+  .geo-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-family:var(--display)}
+  .geo-cap b{font-size:48px;font-weight:900;display:block;color:var(--ink);letter-spacing:-.03em}
+  .geo-cap b i{font-style:normal;color:var(--accent)}
+  .geo-cap span{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--grey)}
+
+  /* TRUST */
+  .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper-2);padding:22px 0}
+  .trust-inner{display:flex;align-items:center;gap:34px;flex-wrap:wrap;justify-content:center}
+  .trust-inner .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+  .trust-inner .pill{font-family:var(--mono);font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+  .trust-inner .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+  .sec-head{max-width:690px;margin-bottom:54px}
+  .sec-head h2{font-size:clamp(30px,4vw,46px);margin-top:16px}
+  .sec-head p{color:var(--ink-2);font-size:17px;margin-top:18px}
+
+  /* SERVICES */
+  .svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .svc{background:var(--paper);padding:34px 30px;transition:background .22s;position:relative;overflow:hidden}
+  .svc::before{content:'';position:absolute;left:0;top:0;height:3px;width:0;background:var(--accent);transition:width .3s}
+  .svc:hover{background:#fff}.svc:hover::before{width:100%}
+  .svc .num{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em}
+  .svc h3{font-size:21px;margin:18px 0 10px}
+  .svc p{font-size:14.5px;color:var(--ink-2)}
+  .svc .ic{width:40px;height:40px;margin-bottom:6px;color:var(--ink)}
+
+  /* WHY */
+  .why{background:var(--ink);color:var(--paper)}
+  .why::after{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);background-size:54px 54px;opacity:.16;pointer-events:none;-webkit-mask-image:radial-gradient(circle at 70% 20%,#000,transparent 70%);mask-image:radial-gradient(circle at 70% 20%,#000,transparent 70%)}
+  .why .wrap{position:relative;z-index:1}
+  .why .sec-head h2{color:#fff}.why .sec-head p{color:#b9bdc4}
+  .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px}
+  .why-item{display:flex;gap:16px;align-items:flex-start;border-top:1px solid var(--line-2);padding-top:20px}
+  .why-item .ic{width:30px;height:30px;color:var(--accent);flex-shrink:0;margin-top:2px}
+  .why-item h3{font-size:17px;color:#fff;font-weight:700}
+  .why-item p{font-size:14px;color:#9aa0a9;margin-top:6px}
+
+  /* SOLUTIONS */
+  .sol-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .sol{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 22px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:.22s;cursor:pointer}
+  .sol:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 18px 40px -26px rgba(236,90,36,.6)}
+  .sol .k{font-family:var(--mono);font-size:11px;color:var(--grey)}
+  .sol h3{font-size:16.5px;line-height:1.18;margin-top:8px}
+  .sol .arr{align-self:flex-end;color:var(--accent);width:20px;height:20px;opacity:0;transform:translateX(-4px);transition:.22s}
+  .sol:hover .arr{opacity:1;transform:translateX(0)}
+
+  /* TECH + MATERIALS */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:40px 36px}
+  .panel h3{font-size:24px;margin-bottom:6px}
+  .panel .sub{font-family:var(--mono);font-size:12px;color:var(--grey);letter-spacing:.06em;margin-bottom:26px;display:block}
+  .tech-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;border-top:1px solid var(--line)}
+  .tech-row b{font-family:var(--display);font-size:18px;font-weight:700;flex-shrink:0}
+  .tech-row span{font-size:13.5px;color:var(--ink-2);text-align:right}
+  .tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px}
+  .tag{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:8px 15px;color:var(--ink-2);background:var(--paper);transition:.18s}
+  .tag:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* FINISHING */
+  .finish{background:#0d0f13;color:#f3f4f1;padding-bottom:0}
+  .finish .eyebrow{color:var(--accent)}
+  .finish .sec-head h2{color:#fff}.finish .sec-head p{color:#b9bdc4}
+  .finish-scroll{height:330vh;position:relative}
+  .finish-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+  .finish-inner{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .finish-stage{position:relative;aspect-ratio:1/1;max-width:480px;width:100%;margin:0 auto;will-change:transform}
+  .finish-stage::after{content:'';position:absolute;inset:8% 8% 4%;background:radial-gradient(closest-side,rgba(236,90,36,.16),transparent 75%);z-index:-1;filter:blur(8px)}
+  .finish-layer{position:absolute;inset:0;display:grid;place-items:center;will-change:opacity}
+  .finish-layer svg{width:84%;height:84%;filter:drop-shadow(0 26px 42px rgba(0,0,0,.55))}
+  .finish-num{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--accent)}
+  .finish-name{font-size:clamp(28px,4vw,46px);color:#fff;margin:10px 0 14px;font-family:var(--display);font-weight:800;letter-spacing:-.025em}
+  .finish-desc{color:#b9bdc4;font-size:16px;max-width:380px;min-height:50px}
+  .finish-track{list-style:none;margin-top:30px;border-left:1px solid var(--line-2);padding:0}
+  .finish-track button{background:none;border:none;cursor:pointer;font-family:var(--body);color:#7a8089;font-size:15px;padding:12px 0 12px 22px;display:block;position:relative;width:100%;text-align:left;transition:color .2s;margin-left:-1px;border-left:2px solid transparent}
+  .finish-track button i{position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:var(--line-2);transition:.2s}
+  .finish-track button.active{color:#fff;border-left-color:var(--accent)}
+  .finish-track button.active i{background:var(--accent);box-shadow:0 0 0 4px rgba(236,90,36,.18)}
+  .finish-track button:hover{color:#c3c7cd}
+  .finish-hint{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#5f656e;margin-top:26px;display:flex;align-items:center;gap:8px}
+  .finish-hint svg{width:14px;height:14px;animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  @media (prefers-reduced-motion:reduce){.finish-hint svg{animation:none}}
+
+  /* SECTORS marquee */
+  .sectors{background:var(--blueprint);color:#fff;overflow:hidden;padding-bottom:104px}
+  .sectors .eyebrow{color:#ffb38c}
+  .sectors h2{color:#fff;font-size:clamp(28px,4vw,44px)}
+  .marquee{overflow:hidden;margin-top:42px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .marquee-track{display:flex;align-items:center;width:max-content;animation:scrollx 40s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  @keyframes scrollx{to{transform:translateX(-50%)}}
+  .chip{font-family:var(--display);font-weight:800;font-size:clamp(26px,4vw,46px);color:#fff;opacity:.42;white-space:nowrap;padding:0 .18em;letter-spacing:-.02em;transition:opacity .2s,color .2s}
+  .chip:hover{opacity:1;color:#ffb38c}
+  .marquee .dot{color:var(--accent);opacity:.7;font-size:.42em;padding:0 .35em;align-self:center}
+  @media (prefers-reduced-motion:reduce){.marquee-track{animation:none;flex-wrap:wrap;justify-content:center}}
+
+  /* BLOG */
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .post{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.22s;display:flex;flex-direction:column}
+  .post:hover{transform:translateY(-5px);box-shadow:0 22px 48px -28px rgba(15,17,21,.5)}
+  .post .ph{height:152px;background:linear-gradient(135deg,#23272f,var(--blueprint));position:relative;overflow:hidden}
+  .post .ph::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(236,90,36,.55),transparent 48%);opacity:.75}
+  .post .ph svg{position:absolute;right:-10px;bottom:-10px;width:120px;height:120px;color:rgba(255,255,255,.08)}
+  .post .body{padding:24px 22px;flex:1;display:flex;flex-direction:column}
+  .post .cat{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  .post h3{font-size:18px;margin:12px 0 0;line-height:1.22}
+  .post .more{margin-top:auto;padding-top:18px;font-family:var(--mono);font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px;transition:gap .2s,color .2s}
+  .post:hover .more{gap:12px;color:var(--accent)}
+  .post .more svg{width:14px;height:14px}
+
+  /* CTA BAND */
+  .cta-band{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--accent),var(--accent-deep));color:#fff;border-radius:24px;padding:62px 56px;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+  .cta-band::after{content:'2π';position:absolute;right:6px;bottom:-70px;font-family:var(--display);font-weight:900;font-size:280px;color:rgba(255,255,255,.10);line-height:1;pointer-events:none}
+  .cta-band h2{font-size:clamp(28px,4vw,42px);color:#fff;max-width:560px;position:relative}
+  .cta-band p{font-family:var(--mono);font-size:13px;margin-top:12px;color:#ffe2d6;position:relative}
+  .cta-band .btn{position:relative}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:#c3c7cd;padding:74px 0 30px}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;padding-bottom:50px;border-bottom:1px solid var(--line-2)}
+  .foot-col h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7a8089;margin-bottom:18px}
+  .foot-col ul{list-style:none}.foot-col li{margin-bottom:11px}
+  .foot-col a{font-size:14px;color:#c3c7cd;transition:color .15s}.foot-col a:hover{color:var(--accent)}
+  .foot-brand .mark{margin-bottom:18px}
+  .foot-brand p{font-size:14px;color:#9aa0a9;max-width:300px}
+  .foot-contact{font-family:var(--mono);font-size:13px;color:#c3c7cd;margin-top:16px;line-height:1.9}
+  .foot-contact a:hover{color:var(--accent)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:26px;flex-wrap:wrap;gap:14px}
+  .foot-bottom small{font-family:var(--mono);font-size:11.5px;color:#7a8089}
+  .foot-bottom small a:hover{color:var(--accent)}
+  .socials{display:flex;gap:10px}
+  .socials a{width:36px;height:36px;border:1px solid var(--line-2);border-radius:9px;display:grid;place-items:center;color:#c3c7cd;transition:.18s}
+  .socials a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px)}
+  .socials svg{width:16px;height:16px}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(15,17,21,.64);backdrop-filter:blur(5px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.open{display:flex}
+  .modal{background:var(--paper);width:100%;max-width:620px;border-radius:20px;overflow:hidden;position:relative;max-height:92vh;display:flex;flex-direction:column;animation:pop .3s cubic-bezier(.2,.7,.2,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .modal-head{padding:30px 34px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .modal-head h3{font-size:23px}
+  .modal-head p{font-size:13.5px;color:var(--ink-2);margin-top:8px;max-width:400px}
+  .close-x{background:none;border:1px solid var(--line);border-radius:9px;width:38px;height:38px;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:.15s}
+  .close-x:hover{background:var(--ink);color:#fff}.close-x svg{width:16px;height:16px}
+  .modal-body{padding:28px 34px 12px;overflow-y:auto}
+  .step{display:none}.step.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .choice{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:22px 24px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:14px;transition:.18s;font-family:var(--body)}
+  .choice:hover{border-color:var(--accent);transform:translateX(4px)}
+  .choice b{font-family:var(--display);font-size:17px;display:block}
+  .choice small{font-size:13px;color:var(--ink-2)}
+  .choice svg{width:20px;height:20px;color:var(--accent);flex-shrink:0}
+  .field{margin-bottom:18px}
+  .field label{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);display:block;margin-bottom:8px}
+  .field input,.field select,.field textarea{width:100%;font-family:var(--body);font-size:15px;padding:13px 15px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+  .dropzone{border:1.6px dashed var(--grey);border-radius:var(--r);padding:30px;text-align:center;cursor:pointer;background:#fff;transition:.18s}
+  .dropzone:hover{border-color:var(--accent)}
+  .dropzone svg{width:34px;height:34px;color:var(--accent);margin:0 auto 12px}
+  .dropzone b{font-family:var(--display);font-size:16px;display:block}
+  .dropzone small{font-size:12.5px;color:var(--grey);font-family:var(--mono)}
+  .dropzone.filled{border-style:solid;border-color:var(--accent)}
+  .sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .size-opt{border:1.5px solid var(--line);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;background:#fff;transition:.15s}
+  .size-opt:hover{border-color:var(--accent)}
+  .size-opt.sel{border-color:var(--accent);background:#fff5f1}
+  .size-opt b{font-family:var(--display);font-size:18px;display:block}
+  .size-opt span{font-family:var(--mono);font-size:10.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.06em}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .modal-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .back-link{font-family:var(--mono);font-size:13px;color:var(--ink-2);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .back-link:hover{color:var(--accent)}.back-link svg{width:14px;height:14px}
+  .progress{display:flex;align-items:center;gap:12px}
+  .progress svg{width:34px;height:34px;transform:rotate(-90deg)}
+  .progress .track{fill:none;stroke:var(--line);stroke-width:4}
+  .progress .fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .4s ease}
+  .progress span{font-family:var(--mono);font-size:11px;color:var(--grey)}
+  .modal-prog{padding:14px 34px 24px;display:flex;justify-content:flex-end}
+  .done{text-align:center;padding:20px 0}
+  .done .check{width:64px;height:64px;border-radius:50%;background:#fff5f1;display:grid;place-items:center;margin:0 auto 18px}
+  .done .check svg{width:30px;height:30px;color:var(--accent)}
+  .done h3{font-size:24px;margin-bottom:10px}
+  .done p{font-size:15px;color:var(--ink-2);max-width:380px;margin:0 auto}
+
+  /* reveal + load */
+  .reveal{opacity:0;transform:translateY(26px);filter:blur(6px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+  .reveal.in{opacity:1;transform:none;filter:none}
+  [data-rise]{opacity:0;transform:translateY(22px)}
+  body.loaded [data-rise]{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+  body.loaded [data-rise="1"]{transition-delay:.05s}
+  body.loaded [data-rise="2"]{transition-delay:.13s}
+  body.loaded [data-rise="3"]{transition-delay:.21s}
+  body.loaded [data-rise="4"]{transition-delay:.30s}
+  body.loaded [data-rise="5"]{transition-delay:.40s}
+  body.loaded [data-rise="6"]{transition-delay:.52s}
+  @media (prefers-reduced-motion:reduce){.reveal,[data-rise]{opacity:1;transform:none;filter:none;transition:none}}
+
+  /* responsive */
+  @media (max-width:980px){
+    .menu,.phone{display:none}
+    .burger{display:flex}
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .geo{max-width:330px;margin:0 auto}
+    .svc-grid,.why-grid,.sol-grid{grid-template-columns:1fr 1fr}
+    .split,.blog-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:34px}
+    .finish-inner{grid-template-columns:1fr;gap:22px}
+    .finish-stage{max-width:280px}
+    .finish-scroll{height:280vh}
+  }
+  @media (max-width:560px){
+    section{padding:66px 0}
+    .svc-grid,.why-grid,.sol-grid{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr}
+    .cta-band{padding:40px 30px}
+    .two{grid-template-columns:1fr}
+    .modal-head,.modal-body,.modal-prog{padding-left:24px;padding-right:24px}
+  }
+  .mobile-menu{display:none;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 24px 22px}
+  .mobile-menu.open{display:block}
+  .mobile-menu a{display:block;padding:11px 0;font-size:16px;border-bottom:1px solid var(--line)}
+  .mobile-menu .btn{margin-top:16px;width:100%;justify-content:center}
+</style>
+</head>
+<body>
+<svg class="grain"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<div class="scrollbar" id="scrollbar"></div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="wrap nav">
+    <a href="#" class="brand" aria-label="Due Pi Greco">
+      <div class="mark">2<span>π</span></div>
+      <div><b>DUE PI GRECO</b><small>Additive Manufacturing</small></div>
+    </a>
+    <nav>
+      <ul class="menu">
+        <li><a href="#servizi">Servizi</a></li>
+        <li><a href="#tecnologie">Tecnologie</a></li>
+        <li><a href="#materiali">Materiali</a></li>
+        <li><a href="#finitura">Finitura</a></li>
+        <li><a href="#soluzioni">Soluzioni</a></li>
+        <li><a href="#settori">Settori</a></li>
+        <li><a href="#blog">Blog</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="phone" href="tel:+390423715172"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.7 2.34a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.74-1.74a2 2 0 0 1 2.11-.45c.74.34 1.53.57 2.34.7A2 2 0 0 1 22 16.92z"/></svg>0423 715172</a>
+      <button class="btn btn-accent" onclick="openModal()">Richiedi preventivo</button>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#servizi">Servizi</a><a href="#tecnologie">Tecnologie</a><a href="#materiali">Materiali</a><a href="#finitura">Finitura</a><a href="#soluzioni">Soluzioni</a><a href="#settori">Settori</a><a href="#blog">Blog</a>
+    <button class="btn btn-accent" onclick="openModal()">Richiedi preventivo</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow" data-rad="0" data-rise="1">Service provider · dal 2010</span>
+      <h1 class="hero-h1"><span data-rise="2">Le tue idee diventano</span><span class="accent" data-rise="3">componenti funzionali.</span></h1>
+      <p class="lead" data-rise="4">Design, ingegnerizzazione e additive manufacturing ad alte prestazioni. Dal progetto al prototipo, fino alla produzione di parti e componenti certificati — tutto nella nostra Digital Factory.</p>
+      <div class="hero-cta" data-rise="5">
+        <button class="btn btn-accent" onclick="openModal()">Richiedi preventivo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <a class="btn btn-ghost" href="#tecnologie">Esplora le tecnologie</a>
+      </div>
+      <div class="hero-stats" data-rise="6">
+        <div class="stat"><b>2010</b><span>Anno di fondazione</span></div>
+        <div class="stat"><b data-count="1300" data-suffix=" m²">1.300 m²</b><span>Digital Factory</span></div>
+        <div class="stat"><b>FDM · SLS</b><span>Sistemi industriali</span></div>
+        <div class="stat"><b data-count="360" data-suffix="°">360°</b><span>Sviluppo prodotto</span></div>
+      </div>
+    </div>
+    <div data-rise="4">
+      <div class="geo">
+        <svg viewBox="0 0 500 500" aria-hidden="true">
+          <circle class="pulse" cx="250" cy="250" r="218" fill="none" stroke="var(--accent)" stroke-opacity=".25" stroke-width="1"/>
+          <circle cx="250" cy="250" r="200" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+          <g class="spin"><circle cx="250" cy="250" r="200" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="940 1257" stroke-linecap="round"/><circle cx="450" cy="250" r="9" fill="var(--accent)"/></g>
+          <g class="spin-rev"><circle cx="250" cy="250" r="150" fill="none" stroke="var(--blueprint)" stroke-width="1.5" stroke-dasharray="6 10"/><circle cx="250" cy="100" r="6" fill="var(--blueprint)"/></g>
+          <circle cx="250" cy="250" r="100" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+          <g stroke="var(--grey)" stroke-width="1.5"><line x1="250" y1="40" x2="250" y2="62"/><line x1="460" y1="250" x2="438" y2="250"/><line x1="250" y1="460" x2="250" y2="438"/><line x1="40" y1="250" x2="62" y2="250"/></g>
+        </svg>
+        <div class="geo-cap"><b>2<i>π</i></b><span>= 6,28318…</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust">
+  <div class="wrap trust-inner">
+    <span class="lbl">Su cui contano i nostri clienti</span>
+    <span class="pill"><i class="dot"></i>Parco macchine di proprietà</span>
+    <span class="pill"><i class="dot"></i>Sistemi industriali Stratasys</span>
+    <span class="pill"><i class="dot"></i>Materiali certificati · ISO 10993</span>
+    <span class="pill"><i class="dot"></i>Officina Industria 4.0</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="servizi">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-rad="π/4">Cosa facciamo</span>
+      <h2>Un unico partner, dal disegno al pezzo finito.</h2>
+      <p>Una metodologia multidisciplinare che integra in modo organico tutte le fasi: design, progettazione, ingegnerizzazione, prototipazione e produzione additiva.</p>
+    </div>
+    <div class="svc-grid reveal">
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><div class="num">01</div><h3>Industrial & Product Design</h3><p>Diamo forma a soluzioni concrete, funzionali ed esteticamente curate, dal concept all'aspetto finale del prodotto.</p></div>
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><div class="num">02</div><h3>Ingegnerizzazione</h3><p>Trasformiamo il progetto in un componente producibile: analisi funzionale, scelta dei materiali e ottimizzazione del processo.</p></div>
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.2 4.2l4.3 4.3m7 7 4.3 4.3M1 12h6m10 0h6M4.2 19.8l4.3-4.3m7-7 4.3-4.3"/></svg><div class="num">03</div><h3>DfAM</h3><p>Design for Additive Manufacturing: riprogettiamo il pezzo per sfruttare al massimo i vantaggi della stampa 3D.</p></div>
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><div class="num">04</div><h3>Additive Manufacturing</h3><p>Stampa 3D industriale di prototipi e componenti funzionali con sistemi FDM e SLS, direttamente in azienda.</p></div>
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5zM2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg><div class="num">05</div><h3>Finitura & post-produzione</h3><p>Sabbiatura, levigatura e verniciatura di alta qualità, anche biocompatibile, per superfici pronte all'uso.</p></div>
+      <div class="svc"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div class="num">06</div><h3>Consulenza tecnica</h3><p>Ti affianchiamo nella scelta di tecnologia, materiale e strategia produttiva più adatta alla tua applicazione.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-rad="π/2">Perché Due Pi Greco</span>
+      <h2>Pensa alle soluzioni. Non agli ostacoli.</h2>
+      <p>Senza costi di avviamento, con alta durabilità e tempi di produzione rapidi, puoi progettare le soluzioni migliori. Non solo quelle possibili.</p>
+    </div>
+    <div class="why-grid reveal">
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><div><h3>Parco macchine di proprietà</h3><p>Le stampanti sono in azienda: controlliamo l'intero processo, dalla qualità ai tempi.</p></div></div>
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><h3>Tempi di produzione rapidi</h3><p>Cicli di sviluppo brevi senza mai sacrificare la qualità del componente.</p></div></div>
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><div><h3>Materiali certificati</h3><p>Funzionali e affidabili, fino a polimeri biocompatibili certificati ISO 10993.</p></div></div>
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><div><h3>Digital Factory 4.0</h3><p>Un'officina in ottica Industria 4.0, con attrezzature per finitura e assemblaggio.</p></div></div>
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><div><h3>Team multidisciplinare</h3><p>Designer, ingegneri e tecnici che lavorano insieme su ogni progetto.</p></div></div>
+      <div class="why-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><div><h3>Partner OEM a 360°</h3><p>Ti seguiamo lungo l'intero sviluppo del prodotto, da zero al componente finale.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="soluzioni">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-rad="3π/4">Soluzioni</span>
+      <h2>Cosa possiamo fare per te.</h2>
+      <p>Scopri come l'additive manufacturing può rispondere a esigenze concrete di prodotto e produzione.</p>
+    </div>
+    <div class="sol-grid reveal">
+      <div class="sol"><div><div class="k">/01</div><h3>Prototipazione rapida</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/02</div><h3>Riduci il time-to-market</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/03</div><h3>Componenti funzionali certificati</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/04</div><h3>Geometrie complesse</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/05</div><h3>Alleggerimento delle parti</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/06</div><h3>Attrezzature e utensili</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/07</div><h3>Piccole e medie serie</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="sol"><div><div class="k">/08</div><h3>Nessun costo di avviamento</h3></div><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH + MATERIALS -->
+<section id="tecnologie" style="padding-bottom:52px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-rad="π">Tecnologie & Materiali</span>
+      <h2>Il processo giusto per ogni applicazione.</h2>
+    </div>
+    <div class="split reveal">
+      <div class="panel">
+        <h3>Tecnologie</h3><span class="sub">// processi di stampa industriali</span>
+        <div class="tech-row"><b>FDM</b><span>Fused Deposition Modeling — sistemi Stratasys Fortus per polimeri tecnici ad alte prestazioni.</span></div>
+        <div class="tech-row"><b>SLS</b><span>Sinterizzazione laser selettiva — geometrie complesse e ottime proprietà meccaniche, senza supporti.</span></div>
+        <div class="tech-row"><b>Finitura</b><span>Sabbiatura, levigatura, tintura e verniciatura biocompatibile.</span></div>
+      </div>
+      <div class="panel" id="materiali">
+        <h3>Materiali</h3><span class="sub">// una selezione dei polimeri disponibili</span>
+        <div class="tags"><span class="tag">PC biocompatibile</span><span class="tag">ULTEM 9085</span><span class="tag">ULTEM 1010</span><span class="tag">ABS-M30</span><span class="tag">ASA</span><span class="tag">Nylon 12</span><span class="tag">Nylon 12 CF</span><span class="tag">TPU 92A</span><span class="tag">PC-ISO</span><span class="tag">ST-130</span></div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:22px">Non trovi il materiale che ti serve? Raccontaci l'applicazione: troviamo la soluzione su misura.</p>
+        <button class="btn btn-ghost" style="margin-top:18px" onclick="openModal()">Parla con un tecnico</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINISHING -->
+<section id="finitura" class="finish">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin-bottom:8px">
+      <span class="eyebrow" data-rad="9π/8">Post-produzione</span>
+      <h2>Rendi i pezzi unici.</h2>
+      <p>Lo stesso componente attraversa le nostre fasi di finitura. Scorri e guardalo passare dal grezzo al verniciato.</p>
+    </div>
+  </div>
+  <div class="finish-scroll" id="finishScroll">
+    <div class="finish-sticky">
+      <div class="finish-inner">
+        <div class="finish-stage" id="finishStage" aria-hidden="true"></div>
+        <div class="finish-ui">
+          <div class="finish-num"><span id="finishNum">01</span> / 05</div>
+          <h3 class="finish-name" id="finishName">Grezzo</h3>
+          <p class="finish-desc" id="finishDesc">Il pezzo come esce dalla stampa, con le linee di deposizione ancora visibili.</p>
+          <ol class="finish-track" id="finishTrack">
+            <li><button data-i="0" class="active"><i></i>Grezzo</button></li>
+            <li><button data-i="1"><i></i>Nero con additivi</button></li>
+            <li><button data-i="2"><i></i>Nero</button></li>
+            <li><button data-i="3"><i></i>Nero lucidato</button></li>
+            <li><button data-i="4"><i></i>Verniciato</button></li>
+          </ol>
+          <div class="finish-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>scorri per cambiare finitura</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTORS -->
+<section id="settori" class="sectors">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin-bottom:0">
+      <span class="eyebrow" data-rad="5π/4">Settori</span>
+      <h2>Forniamo parti ai leader dell'industria.</h2>
+    </div>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="chip">Automotive</span><span class="dot">●</span><span class="chip">Aerospace</span><span class="dot">●</span><span class="chip">Medicale</span><span class="dot">●</span><span class="chip">Macchinari & impianti</span><span class="dot">●</span><span class="chip">Industrial design</span><span class="dot">●</span><span class="chip">Robotica</span><span class="dot">●</span><span class="chip">Beni di consumo</span><span class="dot">●</span>
+      <span class="chip">Automotive</span><span class="dot">●</span><span class="chip">Aerospace</span><span class="dot">●</span><span class="chip">Medicale</span><span class="dot">●</span><span class="chip">Macchinari & impianti</span><span class="dot">●</span><span class="chip">Industrial design</span><span class="dot">●</span><span class="chip">Robotica</span><span class="dot">●</span><span class="chip">Beni di consumo</span><span class="dot">●</span>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" data-rad="3π/2">Dal blog</span>
+      <h2>Approfondimenti dal nostro laboratorio.</h2>
+    </div>
+    <div class="blog-grid reveal">
+      <article class="post"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/></svg></div><div class="body"><span class="cat">Post-produzione</span><h3>Tecniche di finitura superficiale: migliorare le parti stampate in 3D</h3><span class="more">Leggi l'articolo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article>
+      <article class="post"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="body"><span class="cat">Tecnologie</span><h3>La nuova stampante SLS Formlabs è arrivata in Digital Factory</h3><span class="more">Leggi l'articolo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article>
+      <article class="post"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div><div class="body"><span class="cat">Qualità</span><h3>Omogeneità nella stampa 3D: un fattore chiave per la qualità</h3><span class="more">Leggi l'articolo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <div><h2>Hai un file 3D? Ti diciamo come realizzarlo.</h2><p>// presentazione, video-call o spedizione di un dettaglio campione, senza impegno</p></div>
+      <button class="btn btn-light" onclick="openModal()">Richiedi preventivo</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col foot-brand">
+        <div class="mark">2<span style="color:var(--accent)">π</span></div>
+        <p>Design, engineering e additive manufacturing ad alte prestazioni. Dal progetto al prototipo: diamo forma al tuo prodotto.</p>
+        <div class="foot-contact">Via Roma 55, 31023 Resana – loc. Boscalto (TV)<br><a href="tel:+390423715172">+39 0423 715172</a><br><a href="mailto:info@duepigreco3d.it">info@duepigreco3d.it</a><br>P.IVA 04499050286</div>
+      </div>
+      <div class="foot-col"><h4>Tecnologie</h4><ul><li><a href="#tecnologie">FDM</a></li><li><a href="#tecnologie">SLS</a></li><li><a href="#finitura">Finitura</a></li><li><a href="#materiali">Materiali</a></li></ul></div>
+      <div class="foot-col"><h4>Soluzioni</h4><ul><li><a href="#soluzioni">Prototipazione rapida</a></li><li><a href="#soluzioni">Componenti funzionali</a></li><li><a href="#soluzioni">Geometrie complesse</a></li><li><a href="#soluzioni">Piccole serie</a></li></ul></div>
+      <div class="foot-col"><h4>Azienda</h4><ul><li><a href="#">Chi siamo</a></li><li><a href="#blog">Blog</a></li><li><a href="#" onclick="openModal();return false;">Preventivo</a></li><li><a href="mailto:info@duepigreco3d.it">Contatti</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <small>© 2026 Due Pi Greco S.r.l. — Tutti i diritti riservati · <a href="#">Privacy</a> · <a href="#">Cookie</a></small>
+      <div class="socials">
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.3c0-1.26-.02-2.9-1.77-2.9-1.77 0-2.04 1.38-2.04 2.8V21h-4z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Preventivo">
+    <div class="modal-head">
+      <div><h3>Richiedi preventivo</h3><p>Abbiamo il nostro parco macchine: troviamo la soluzione su misura per ogni applicazione.</p></div>
+      <button class="close-x" onclick="closeModal()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="step active" data-step="1">
+        <button class="choice" onclick="goStep(2)"><span><b>Ho un file 3D e voglio un preventivo</b><small>Carica STL/STEP e ricevi una valutazione</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="choice" onclick="goStep(3)"><span><b>Voglio saperne di più sull'offerta</b><small>Parla con un tecnico, senza impegno</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="step" data-step="2">
+        <div class="field"><label>Il tuo file 3D</label>
+          <label class="dropzone" id="dropzone" for="fileInput"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg><b id="dropLabel">Trascina qui il file o sfoglia</b><small>STL, STEP, OBJ, 3MF · max 100 MB</small></label>
+          <input type="file" id="fileInput" accept=".stl,.step,.stp,.obj,.3mf" style="display:none" onchange="onFile(this)">
+        </div>
+        <div class="field"><label>Dimensione massima del pezzo</label>
+          <div class="sizes"><div class="size-opt" onclick="pickSize(this)"><b>≤100</b><span>mm</span></div><div class="size-opt" onclick="pickSize(this)"><b>≤300</b><span>mm</span></div><div class="size-opt" onclick="pickSize(this)"><b>≤600</b><span>mm</span></div></div>
+        </div>
+        <div class="two"><div class="field"><label>Tecnologia</label><select><option>Consigliami voi</option><option>FDM</option><option>SLS</option></select></div><div class="field"><label>Quantità</label><input type="number" min="1" value="1"></div></div>
+        <div class="modal-foot"><button class="back-link" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Indietro</button><button class="btn btn-accent" onclick="goStep(3)">Continua</button></div>
+      </div>
+      <div class="step" data-step="3">
+        <div class="two"><div class="field"><label>Nome e cognome</label><input type="text"></div><div class="field"><label>Azienda</label><input type="text"></div></div>
+        <div class="two"><div class="field"><label>Email</label><input type="email"></div><div class="field"><label>Telefono</label><input type="tel"></div></div>
+        <div class="field"><label>Messaggio</label><textarea rows="3" placeholder="Raccontaci la tua applicazione..."></textarea></div>
+        <div class="modal-foot"><button class="back-link" onclick="goStep(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Ricomincia</button><button class="btn btn-accent" onclick="goStep(4)">Invia richiesta</button></div>
+      </div>
+      <div class="step" data-step="4">
+        <div class="done"><div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Richiesta inviata!</h3><p>Grazie. Il nostro team ti spiegherà come lavoriamo e come valutiamo gli ordini. Ti ricontattiamo entro 24 ore lavorative.</p><button class="btn btn-accent" style="margin-top:24px" onclick="closeModal()">Chiudi</button></div>
+      </div>
+    </div>
+    <div class="modal-prog"><div class="progress"><span id="progLabel">passo 1 / 3</span><svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="16"></circle><circle class="fill" id="progFill" cx="20" cy="20" r="16"></circle></svg></div></div>
+  </div>
+</div>
+
+<script>
+  // header + scrollbar
+  const header=document.getElementById('header'), sb=document.getElementById('scrollbar');
+  function onScrollUI(){
+    header.classList.toggle('scrolled', window.scrollY>20);
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    sb.style.width=(h>0?(window.scrollY/h*100):0)+'%';
+  }
+  window.addEventListener('scroll',onScrollUI,{passive:true}); onScrollUI();
+
+  // mobile menu
+  const burger=document.getElementById('burger'), mm=document.getElementById('mobileMenu');
+  burger.addEventListener('click',()=>mm.classList.toggle('open'));
+  mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mm.classList.remove('open')));
+
+  // modal
+  const overlay=document.getElementById('overlay'), progFill=document.getElementById('progFill'), progLabel=document.getElementById('progLabel');
+  const C=2*Math.PI*16; progFill.setAttribute('stroke-dasharray',C); progFill.setAttribute('stroke-dashoffset',C);
+  function openModal(){overlay.classList.add('open');document.body.style.overflow='hidden';goStep(1);}
+  function closeModal(){overlay.classList.remove('open');document.body.style.overflow='';}
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  function goStep(n){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    const el=document.querySelector('.step[data-step="'+n+'"]'); if(el)el.classList.add('active');
+    const frac=n>=4?1:(n-1)/3; progFill.setAttribute('stroke-dashoffset',C*(1-frac));
+    progLabel.textContent=n>=4?'completato · 2π':('passo '+Math.min(n,3)+' / 3');
+  }
+  function onFile(input){const dz=document.getElementById('dropzone'),lab=document.getElementById('dropLabel');if(input.files.length){dz.classList.add('filled');lab.textContent=input.files[0].name;}}
+  function pickSize(el){document.querySelectorAll('.size-opt').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');}
+
+  // counters
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateCount(el){
+    const target=+el.dataset.count, suf=el.dataset.suffix||'', dur=950, t0=performance.now();
+    if(reduce){el.textContent=target.toLocaleString('it-IT')+suf;return;}
+    function f(t){let p=Math.min(1,(t-t0)/dur);p=1-Math.pow(1-p,3);el.textContent=Math.round(target*p).toLocaleString('it-IT')+suf;if(p<1)requestAnimationFrame(f);}
+    requestAnimationFrame(f);
+  }
+
+  // finishing scroll sequence
+  (function(){
+    const stage=document.getElementById('finishStage'), sc=document.getElementById('finishScroll'); if(!stage||!sc)return;
+    const P="M64 56 H252 q16 0 16 16 V150 q0 16 -16 16 H156 V232 q0 16 -16 16 H80 q-16 0 -16 -16 Z";
+    let speck=''; for(let y=66;y<242;y+=17){for(let x=70;x<256;x+=17){const jx=((x*7+y*13)%9)-4,jy=((x*5+y*11)%9)-4,r=((x+y)%3===0)?1.7:1,c=((x*y)%2===0)?'rgba(255,255,255,.13)':'rgba(0,0,0,.22)';speck+='<circle cx="'+(x+jx)+'" cy="'+(y+jy)+'" r="'+r+'" fill="'+c+'"/>';}}
+    const holes='<g><circle cx="108" cy="106" r="14" fill="#0b0c0f"/><circle cx="108" cy="103" r="14" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2"/><circle cx="212" cy="106" r="14" fill="#0b0c0f"/><circle cx="212" cy="103" r="14" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2"/><circle cx="108" cy="206" r="12" fill="#0b0c0f"/><circle cx="108" cy="203" r="12" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="2"/></g>';
+    function layerSVG(i){
+      const id='fp'+i, clip='<clipPath id="'+id+'c"><path d="'+P+'"/></clipPath>'; let defs='',base='',overlay='',extra='';
+      if(i===0){base='#c9cbc7';defs='<pattern id="'+id+'l" width="7" height="7" patternUnits="userSpaceOnUse"><line x1="0" y1="6.4" x2="7" y2="6.4" stroke="#000" stroke-opacity=".08" stroke-width="1.4"/></pattern>'+clip;overlay='<rect width="320" height="320" fill="url(#'+id+'l)"/>';}
+      else if(i===1){base='#34373d';defs=clip;overlay='<rect width="320" height="320" fill="rgba(0,0,0,.10)"/>'+speck;}
+      else if(i===2){base='#1b1d22';defs='<linearGradient id="'+id+'t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>'+clip;overlay='<rect width="320" height="320" fill="url(#'+id+'t)"/>';}
+      else if(i===3){base='#141619';defs='<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".28"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/></linearGradient>'+clip;overlay='<rect width="320" height="320" fill="url(#'+id+'g)"/>';}
+      else{base='url(#'+id+'b)';defs='<radialGradient id="'+id+'b" cx=".42" cy=".34" r=".85"><stop offset="0" stop-color="#34383f"/><stop offset="1" stop-color="#0b0c0f"/></radialGradient><linearGradient id="'+id+'s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".40" stop-color="#fff" stop-opacity=".55"/><stop offset=".47" stop-color="#fff" stop-opacity="0"/></linearGradient>'+clip;overlay='<rect width="320" height="320" fill="url(#'+id+'s)"/>';extra='<path d="'+P+'" fill="none" style="stroke:var(--accent);stroke-opacity:.55" stroke-width="2"/>';}
+      return '<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs>'+defs+'</defs><path d="'+P+'" fill="'+base+'"/><g clip-path="url(#'+id+'c)">'+overlay+'</g>'+holes+extra+'</svg>';
+    }
+    for(let i=0;i<5;i++){const d=document.createElement('div');d.className='finish-layer';d.innerHTML=layerSVG(i);d.style.opacity=i===0?1:0;stage.appendChild(d);}
+    const layers=[...stage.children];
+    const names=['Grezzo','Nero con additivi','Nero','Nero lucidato','Verniciato'];
+    const descs=['Il pezzo come esce dalla stampa, con le linee di deposizione ancora visibili.','Primer e riempitivo chiudono le porosità e preparano la superficie.','Colorazione uniforme su tutta la superficie del componente.','Levigatura progressiva fino a una finitura liscia e brillante.','Verniciatura di alta qualità, anche biocompatibile, pronta all\u2019uso.'];
+    const btns=[...document.querySelectorAll('#finishTrack button')], elName=document.getElementById('finishName'), elDesc=document.getElementById('finishDesc'), elNum=document.getElementById('finishNum');
+    let shown=-1, ticking=false;
+    function update(){ticking=false;const total=sc.offsetHeight-window.innerHeight,top=sc.getBoundingClientRect().top;let p=total>0?(-top)/total:0;p=Math.max(0,Math.min(1,p));const idx=p*4;for(let i=0;i<5;i++)layers[i].style.opacity=Math.max(0,1-Math.abs(i-idx));if(!reduce)stage.style.transform='rotate('+((idx-2)*1.6)+'deg) translateY('+((idx-2)*-3)+'px)';const cur=Math.round(idx);if(cur!==shown){shown=cur;elName.textContent=names[cur];elDesc.textContent=descs[cur];elNum.textContent=String(cur+1).padStart(2,'0');btns.forEach((b,i)=>b.classList.toggle('active',i===cur));}}
+    window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+    window.addEventListener('resize',update); update();
+    btns.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i,total=sc.offsetHeight-window.innerHeight,y=window.scrollY+sc.getBoundingClientRect().top+(i/4)*total+2;window.scrollTo({top:y,behavior:reduce?'auto':'smooth'});}));
+  })();
+
+  // reveal + load
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  function start(){document.body.classList.add('loaded');document.querySelectorAll('[data-count]').forEach(el=>animateCount(el));}
+  if(document.readyState==='complete')start(); else window.addEventListener('load',start);
+</script>
+</body>
+</html>
